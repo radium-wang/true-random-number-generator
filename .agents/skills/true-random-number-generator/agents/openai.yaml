@@ -1,0 +1,4 @@
+interface:
+  display_name: "True Random Number Generator"
+  short_description: "Sample physical noise and build research designs locally"
+  default_prompt: "Use $true-random-number-generator to generate and verify a fresh physical sample on this computer."

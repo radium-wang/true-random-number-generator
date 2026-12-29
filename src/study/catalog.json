@@ -1,0 +1,1224 @@
+[
+  {
+    "kind": "random_mean",
+    "category": "Random means",
+    "title": "Random means",
+    "about": "Draw a mean parameter per group or observation. Sharing it can induce correlation. Rounding and range limits can shift the expected value.",
+    "count_label": "Observations per group",
+    "default_count": 30,
+    "default_decimals": 3,
+    "precision": true,
+    "fields": [
+      {
+        "key": "groups",
+        "label": "Groups",
+        "initial": "4",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "scope",
+        "label": "Draw a mean for",
+        "initial": "group",
+        "hint": "Use one group for a single random mean parameter.",
+        "style": "choice",
+        "choices": [
+          {
+            "key": "group",
+            "label": "Each group"
+          },
+          {
+            "key": "row",
+            "label": "Each observation"
+          }
+        ],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "mean_law",
+        "label": "Distribution of means",
+        "initial": "uniform",
+        "hint": "",
+        "style": "choice",
+        "choices": [
+          {
+            "key": "uniform",
+            "label": "Uniform"
+          },
+          {
+            "key": "normal",
+            "label": "Bounded normal"
+          }
+        ],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "mean_low",
+        "label": "Lowest mean",
+        "initial": "40",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "mean_high",
+        "label": "Highest mean",
+        "initial": "60",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "mean_decimals",
+        "label": "Mean decimals",
+        "initial": "2",
+        "hint": "0–9. Both bounds must align with this precision.",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "mean_sd",
+        "label": "SD of means",
+        "initial": "4",
+        "hint": "SD before rounding. The normal law is centered at the midpoint, rounded, then restricted to the mean grid.",
+        "style": "number",
+        "choices": [],
+        "when_key": "mean_law",
+        "when_value": "normal"
+      },
+      {
+        "key": "response",
+        "label": "Within each group",
+        "initial": "normal",
+        "hint": "For counts and binary outcomes, use 0 output decimals.",
+        "style": "choice",
+        "choices": [
+          {
+            "key": "normal",
+            "label": "Normal"
+          },
+          {
+            "key": "uniform",
+            "label": "Uniform"
+          },
+          {
+            "key": "exponential",
+            "label": "Exponential"
+          },
+          {
+            "key": "poisson",
+            "label": "Poisson"
+          },
+          {
+            "key": "bernoulli",
+            "label": "Bernoulli"
+          }
+        ],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "sd",
+        "label": "Within-group SD",
+        "initial": "5",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "response",
+        "when_value": "normal"
+      },
+      {
+        "key": "radius",
+        "label": "Half-width",
+        "initial": "10",
+        "hint": "Each value is sampled within ± this distance of its mean.",
+        "style": "number",
+        "choices": [],
+        "when_key": "response",
+        "when_value": "uniform"
+      },
+      {
+        "key": "tolerance",
+        "label": "Sample mean tolerance",
+        "initial": "",
+        "hint": "Optional. Blank allows natural fluctuation. Zero fixes the sample mean and induces dependence.",
+        "style": "number",
+        "choices": [],
+        "when_key": "scope",
+        "when_value": "group"
+      }
+    ]
+  },
+  {
+    "kind": "lognormal",
+    "category": "Distributions",
+    "title": "Lognormal",
+    "about": "Positive multiplicative effects. Parameters describe the natural logarithm.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 4,
+    "precision": true,
+    "fields": [
+      {
+        "key": "meanlog",
+        "label": "Mean of log X",
+        "initial": "0",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "sdlog",
+        "label": "SD of log X",
+        "initial": "1",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "gamma",
+    "category": "Distributions",
+    "title": "Gamma",
+    "about": "Positive quantities and waiting times. Mean equals shape × scale.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 4,
+    "precision": true,
+    "fields": [
+      {
+        "key": "shape",
+        "label": "Shape",
+        "initial": "2",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "scale",
+        "label": "Scale",
+        "initial": "1",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "beta",
+    "category": "Distributions",
+    "title": "Beta",
+    "about": "Proportions on the unit interval. Both shape parameters are positive.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 4,
+    "precision": true,
+    "fields": [
+      {
+        "key": "alpha",
+        "label": "Alpha",
+        "initial": "2",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "beta",
+        "label": "Beta",
+        "initial": "5",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "weibull",
+    "category": "Distributions",
+    "title": "Weibull",
+    "about": "Positive lifetimes under a flexible hazard model.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 4,
+    "precision": true,
+    "fields": [
+      {
+        "key": "shape",
+        "label": "Shape",
+        "initial": "2",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "scale",
+        "label": "Scale",
+        "initial": "1",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "chisquare",
+    "category": "Distributions",
+    "title": "Chi-square",
+    "about": "Reference distribution for sums of squared standard normal variables.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 4,
+    "precision": true,
+    "fields": [
+      {
+        "key": "df",
+        "label": "Degrees of freedom",
+        "initial": "5",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "student_t",
+    "category": "Distributions",
+    "title": "Student’s t",
+    "about": "A centered t distribution with heavier tails than a standard normal.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 4,
+    "precision": true,
+    "fields": [
+      {
+        "key": "df",
+        "label": "Degrees of freedom",
+        "initial": "5",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "f",
+    "category": "Distributions",
+    "title": "F distribution",
+    "about": "Ratio of two independent chi-square variables divided by their respective degrees of freedom.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 4,
+    "precision": true,
+    "fields": [
+      {
+        "key": "df1",
+        "label": "Numerator df",
+        "initial": "5",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "df2",
+        "label": "Denominator df",
+        "initial": "10",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "triangular",
+    "category": "Distributions",
+    "title": "Triangular",
+    "about": "Bounded simulation with a specified most likely value.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 4,
+    "precision": true,
+    "fields": [
+      {
+        "key": "low",
+        "label": "Lower bound",
+        "initial": "0",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "mode",
+        "label": "Mode",
+        "initial": "0.4",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "high",
+        "label": "Upper bound",
+        "initial": "1",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "cauchy",
+    "category": "Distributions",
+    "title": "Cauchy",
+    "about": "Heavy tails. The location is a median. No finite population mean or variance.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 4,
+    "precision": true,
+    "fields": [
+      {
+        "key": "location",
+        "label": "Location",
+        "initial": "0",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "scale",
+        "label": "Scale",
+        "initial": "1",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "laplace",
+    "category": "Distributions",
+    "title": "Laplace",
+    "about": "Symmetric double-exponential noise around a location.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 4,
+    "precision": true,
+    "fields": [
+      {
+        "key": "location",
+        "label": "Location",
+        "initial": "0",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "scale",
+        "label": "Scale",
+        "initial": "1",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "logistic",
+    "category": "Distributions",
+    "title": "Logistic",
+    "about": "Symmetric continuous outcomes with logistic tails.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 4,
+    "precision": true,
+    "fields": [
+      {
+        "key": "location",
+        "label": "Location",
+        "initial": "0",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "scale",
+        "label": "Scale",
+        "initial": "1",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "gumbel",
+    "category": "Distributions",
+    "title": "Gumbel",
+    "about": "Type I extreme values for maxima.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 4,
+    "precision": true,
+    "fields": [
+      {
+        "key": "location",
+        "label": "Location",
+        "initial": "0",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "scale",
+        "label": "Scale",
+        "initial": "1",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "pareto",
+    "category": "Distributions",
+    "title": "Pareto",
+    "about": "Type I power law. The scale is the lower endpoint.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 4,
+    "precision": true,
+    "fields": [
+      {
+        "key": "shape",
+        "label": "Shape",
+        "initial": "2",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "scale",
+        "label": "Scale",
+        "initial": "1",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "rayleigh",
+    "category": "Distributions",
+    "title": "Rayleigh",
+    "about": "Nonnegative magnitude from two independent centered normal components.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 4,
+    "precision": true,
+    "fields": [
+      {
+        "key": "scale",
+        "label": "Scale",
+        "initial": "1",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "bernoulli",
+    "category": "Distributions",
+    "title": "Bernoulli",
+    "about": "One binary trial per row. A success is coded as 1.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 0,
+    "precision": false,
+    "fields": [
+      {
+        "key": "p",
+        "label": "Success probability",
+        "initial": "0.3",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "geometric",
+    "category": "Distributions",
+    "title": "Geometric",
+    "about": "Count failures before the first success, starting at zero.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 0,
+    "precision": false,
+    "fields": [
+      {
+        "key": "p",
+        "label": "Success probability",
+        "initial": "0.3",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "negative_binomial",
+    "category": "Distributions",
+    "title": "Negative binomial",
+    "about": "Count failures before the specified number of successes.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 0,
+    "precision": false,
+    "fields": [
+      {
+        "key": "successes",
+        "label": "Successes",
+        "initial": "5",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "p",
+        "label": "Success probability",
+        "initial": "0.3",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "hypergeometric",
+    "category": "Distributions",
+    "title": "Hypergeometric",
+    "about": "Count successes sampled without replacement from a finite population.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 0,
+    "precision": false,
+    "fields": [
+      {
+        "key": "population",
+        "label": "Population size",
+        "initial": "100",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "successes",
+        "label": "Successes",
+        "initial": "5",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "draws",
+        "label": "Draws",
+        "initial": "10",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "permutation",
+    "category": "Experimental design",
+    "title": "Random order",
+    "about": "Shuffle every unit exactly once to randomize presentation or run order.",
+    "count_label": "Units",
+    "default_count": 100,
+    "default_decimals": 0,
+    "precision": false,
+    "fields": [
+      {
+        "key": "ids",
+        "label": "Custom IDs",
+        "initial": "",
+        "hint": "Optional. One unique de-identified code per line. Leave blank for numbered units.",
+        "style": "lines",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "sample",
+    "category": "Experimental design",
+    "title": "Sample from a population",
+    "about": "Draw numbered units or ID codes, with or without replacement.",
+    "count_label": "Draws",
+    "default_count": 10,
+    "default_decimals": 0,
+    "precision": false,
+    "fields": [
+      {
+        "key": "population",
+        "label": "Population size",
+        "initial": "100",
+        "hint": "A custom ID list overrides this size.",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "ids",
+        "label": "Custom IDs",
+        "initial": "",
+        "hint": "Optional. One unique de-identified code per line. Leave blank for numbered units.",
+        "style": "lines",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "replace",
+        "label": "With replacement",
+        "initial": "false",
+        "hint": "",
+        "style": "toggle",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "stratified_sample",
+    "category": "Experimental design",
+    "title": "Stratified sample",
+    "about": "Draw an equal number of units from each stratum without replacement.",
+    "count_label": "Draws per stratum",
+    "default_count": 10,
+    "default_decimals": 0,
+    "precision": false,
+    "fields": [
+      {
+        "key": "population",
+        "label": "Population size",
+        "initial": "100",
+        "hint": "A custom ID list overrides this size.",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "ids",
+        "label": "Custom IDs",
+        "initial": "",
+        "hint": "Optional. One unique de-identified code per line. Leave blank for numbered units.",
+        "style": "lines",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "strata",
+        "label": "Strata",
+        "initial": "",
+        "hint": "One stratum label per ID in the same order. Leave blank for a single stratum.",
+        "style": "lines",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "bootstrap",
+    "category": "Experimental design",
+    "title": "Bootstrap indices",
+    "about": "Generate resampling indices with replacement. Match indices to your original observations locally.",
+    "count_label": "Draws per replicate",
+    "default_count": 100,
+    "default_decimals": 0,
+    "precision": false,
+    "fields": [
+      {
+        "key": "population",
+        "label": "Population size",
+        "initial": "100",
+        "hint": "A custom ID list overrides this size.",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "ids",
+        "label": "Custom IDs",
+        "initial": "",
+        "hint": "Optional. One unique de-identified code per line. Leave blank for numbered units.",
+        "style": "lines",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "repeats",
+        "label": "Replicates",
+        "initial": "10",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "categorical",
+    "category": "Experimental design",
+    "title": "Categorical draws",
+    "about": "Draw a category independently on each row using relative weights.",
+    "count_label": "Draws",
+    "default_count": 100,
+    "default_decimals": 0,
+    "precision": false,
+    "fields": [
+      {
+        "key": "labels",
+        "label": "Categories",
+        "initial": "A,B,C",
+        "hint": "Comma-separated labels.",
+        "style": "text",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "weights",
+        "label": "Weights",
+        "initial": "1,1,1",
+        "hint": "Nonnegative relative weights in the same order.",
+        "style": "text",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "allocation",
+    "category": "Experimental design",
+    "title": "Random assignment",
+    "about": "Randomly assign units to groups using fixed totals or independent draws.",
+    "count_label": "Units",
+    "default_count": 100,
+    "default_decimals": 0,
+    "precision": false,
+    "fields": [
+      {
+        "key": "labels",
+        "label": "Groups",
+        "initial": "A,B",
+        "hint": "Comma-separated labels.",
+        "style": "text",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "ratio",
+        "label": "Allocation ratio",
+        "initial": "1,1",
+        "hint": "One positive integer per group.",
+        "style": "text",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "balance",
+        "label": "Fix group sizes",
+        "initial": "true",
+        "hint": "Total units must match the reduced ratio. Turn off for independent assignments.",
+        "style": "toggle",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "ids",
+        "label": "Custom IDs",
+        "initial": "",
+        "hint": "Optional. One unique de-identified code per line. Leave blank for numbered units.",
+        "style": "lines",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "blocked",
+    "category": "Experimental design",
+    "title": "Randomized blocks",
+    "about": "Randomize balanced blocks separately within each stratum. An incomplete final block may be imbalanced.",
+    "count_label": "Units",
+    "default_count": 100,
+    "default_decimals": 0,
+    "precision": false,
+    "fields": [
+      {
+        "key": "labels",
+        "label": "Groups",
+        "initial": "A,B",
+        "hint": "Comma-separated labels.",
+        "style": "text",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "ratio",
+        "label": "Allocation ratio",
+        "initial": "1,1",
+        "hint": "One positive integer per group.",
+        "style": "text",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "blocks",
+        "label": "Allowed block sizes",
+        "initial": "4,6",
+        "hint": "Each size must be a multiple of the sum of the reduced ratios.",
+        "style": "text",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "ids",
+        "label": "Custom IDs",
+        "initial": "",
+        "hint": "Optional. One unique de-identified code per line. Leave blank for numbered units.",
+        "style": "lines",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "strata",
+        "label": "Strata",
+        "initial": "",
+        "hint": "One stratum label per ID in the same order. Leave blank for a single stratum.",
+        "style": "lines",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "factorial",
+    "category": "Experimental design",
+    "title": "Full factorial design",
+    "about": "Randomize the order of all factor-level combinations within each replicate.",
+    "count_label": "Replicates",
+    "default_count": 1,
+    "default_decimals": 0,
+    "precision": false,
+    "fields": [
+      {
+        "key": "factors",
+        "label": "Levels per factor",
+        "initial": "2×3×2",
+        "hint": "Separate the number of levels for each factor with ×.",
+        "style": "text",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "lhs",
+    "category": "Experimental design",
+    "title": "Latin hypercube",
+    "about": "Sample each stratum once per dimension on a decimal grid in [0, 1). Rows are dependent by design.",
+    "count_label": "Samples",
+    "default_count": 100,
+    "default_decimals": 6,
+    "precision": true,
+    "fields": [
+      {
+        "key": "dimensions",
+        "label": "Dimensions",
+        "initial": "3",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "mv_normal",
+    "category": "Multivariate",
+    "title": "Multivariate normal",
+    "about": "Generate rows with specified marginal means, standard deviations and a positive-definite correlation matrix.",
+    "count_label": "Rows",
+    "default_count": 100,
+    "default_decimals": 4,
+    "precision": true,
+    "fields": [
+      {
+        "key": "means",
+        "label": "Means",
+        "initial": "0,0",
+        "hint": "One value per variable.",
+        "style": "text",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "sds",
+        "label": "Standard deviations",
+        "initial": "1,1",
+        "hint": "Positive values in variable order.",
+        "style": "text",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "correlation",
+        "label": "Correlation matrix",
+        "initial": "1,0.6\n0.6,1",
+        "hint": "One row per line. Use commas between entries and 1 on the diagonal.",
+        "style": "lines",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "dirichlet",
+    "category": "Multivariate",
+    "title": "Dirichlet",
+    "about": "Generate compositional vectors. Nonnegative rounded shares in each row add to one.",
+    "count_label": "Rows",
+    "default_count": 100,
+    "default_decimals": 5,
+    "precision": true,
+    "fields": [
+      {
+        "key": "alpha",
+        "label": "Concentrations",
+        "initial": "2,3,5",
+        "hint": "One positive shape per component.",
+        "style": "text",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "multinomial",
+    "category": "Multivariate",
+    "title": "Multinomial",
+    "about": "Return category counts for a fixed number of independent trials per row.",
+    "count_label": "Rows",
+    "default_count": 100,
+    "default_decimals": 0,
+    "precision": false,
+    "fields": [
+      {
+        "key": "trials",
+        "label": "Trials per row",
+        "initial": "20",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "weights",
+        "label": "Category weights",
+        "initial": "2,3,5",
+        "hint": "Positive relative weights, separated by commas.",
+        "style": "text",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      }
+    ]
+  },
+  {
+    "kind": "matrix",
+    "category": "Multivariate",
+    "title": "Independent matrix",
+    "about": "Fill a rectangular array with fresh draws. The columns share parameters, not samples.",
+    "count_label": "Rows",
+    "default_count": 100,
+    "default_decimals": 4,
+    "precision": true,
+    "fields": [
+      {
+        "key": "columns",
+        "label": "Columns",
+        "initial": "4",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "law",
+        "label": "Cell distribution",
+        "initial": "uniform",
+        "hint": "",
+        "style": "choice",
+        "choices": [
+          {
+            "key": "uniform",
+            "label": "Uniform"
+          },
+          {
+            "key": "normal",
+            "label": "Normal"
+          }
+        ],
+        "when_key": "",
+        "when_value": ""
+      },
+      {
+        "key": "low",
+        "label": "Minimum",
+        "initial": "0",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "law",
+        "when_value": "uniform"
+      },
+      {
+        "key": "high",
+        "label": "Maximum",
+        "initial": "1",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "law",
+        "when_value": "uniform"
+      },
+      {
+        "key": "mean",
+        "label": "Mean",
+        "initial": "0",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "law",
+        "when_value": "normal"
+      },
+      {
+        "key": "sd",
+        "label": "Standard deviation",
+        "initial": "1",
+        "hint": "",
+        "style": "number",
+        "choices": [],
+        "when_key": "law",
+        "when_value": "normal"
+      }
+    ]
+  }
+]
