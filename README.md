@@ -2,8 +2,18 @@
 
 Generate research samples and random assignments from fresh hardware input. A Rust engine serves a native macOS app, a command-line tool and a [Codex Skill](.agents/skills/true-random-number-generator/SKILL.md). The default source takes differences from the Mac's built-in camera and microphone. You can generate a batch with the network disconnected.
 
+## Why I built this
+
+I started thinking about randomness after watching [Geng Tongxue (耿同学讲故事)](https://space.bilibili.com/1732848825) examine suspicious patterns in the data behind published papers. His videos made me curious about how people use pseudorandom number generators and what we can learn from the numbers they produce. I kept coming back to one question. **Could I build a true random number generator with the computer already on my desk?**
+
+Try pointing a camera at a still scene or listening to a quiet room through a microphone. Two frames rarely match pixel for pixel, and even in silence the microphone readings fluctuate. I wanted to find out how much of that variation comes from unpredictable physical noise, how much comes from the device processing the signal, and what happens when the two sources are combined. That was the starting point for this project.
+
+If you share that curiosity, I'd love your help testing it. Try it on your own hardware. Tell me where it works, where it fails, and what evidence would change your mind about the randomness of the output. A useful report can be as simple as the device class, software version, settings and a surprising result. Please leave out recordings, images, serial numbers and private study data.
+
 ## Scientific scope
-The engine consumes new input as needed. It has no sampling seed, software stream generator or automatic fallback. A physical origin does not guarantee a specified entropy rate. The generator has no entropy-source certification. Use it for simulation, sampling and research randomization with an appropriate study protocol. Label simulated observations as such. Keep the original JSON for reproducibility. Repeating the request makes a new draw.
+Pseudorandom generators are useful for reproducible simulations. Misrepresenting simulated data as experimental observations is a separate issue, whatever the source of randomness. Label simulated observations as such.
+
+This engine consumes new input as needed. It has no sampling seed, software stream generator or automatic fallback. A physical origin does not guarantee a specified entropy rate. The generator has no entropy-source certification. Use it for simulation, sampling and research randomization with an appropriate study protocol. Keep the original JSON for reproducibility. Repeating the request makes a new draw.
 
 ## Start without the app
 
@@ -29,6 +39,8 @@ python3 "$TRNG" verify run-01/batch.json
 
 The wrapper saves `batch.json` and exports those same values to `values.csv`. To use compatible processor hardware, set `"source":"rdseed"` in the request. Check `rdseed_advertised` first. A virtual machine can emulate the instruction. A positive feature flag alone cannot authenticate the hardware.
 
+On Windows, use `py -3 .agents\skills\true-random-number-generator\scripts\trng.py sources` from the repository. If the processor advertises RDSEED and you trust the hardware, put `{"source":"rdseed","distribution":"uniform","count":100,"decimals":4}` in `request.json`. Replace `sources` with `draw run-01 request.json` in the command above.
+
 ## Desktop app
 
 ~~~sh
@@ -36,7 +48,11 @@ bash Scripts/build-macos.sh
 open "dist/True Random Number Generator.app"
 ~~~
 
-The build script compiles the Rust engine and two Swift executables, includes the permission descriptions, signs the bundle locally and verifies it. This is an ad hoc build without Apple notarization. To keep an existing app, pass a different output directory. The program starts with a preview. Only **Generate** requests data. **Source & checks** shows the inputs for a completed batch. Export JSON to reopen with **Verify JSON**. CSV and plain text contain the observations only. Tables in plain text use tabs.
+The app follows the system language by default. Use the globe in the upper right or the **Language** menu to switch between English and Simplified Chinese. Your choice persists across launches. Switching languages preserves the current draw. JSON keys, column identifiers and exported data stay the same. System permission dialogs follow macOS language settings.
+
+The build script compiles the Rust engine and two Swift executables, includes the permission descriptions, signs the bundle locally and verifies it. This is an ad hoc build without Apple notarization. To keep an existing app, pass a different output directory. To build one app for Apple silicon and Intel, first install both Rust targets with `rustup target add aarch64-apple-darwin x86_64-apple-darwin`, then run `bash Scripts/build-macos.sh --universal dist/universal`.
+
+The program starts with a preview. Only **Generate** requests data. **Source & checks** shows the inputs for a completed batch. Export JSON to reopen with **Verify JSON**. CSV and plain text contain the observations only. Tables in plain text use tabs.
 
 ## Choose a task
 

@@ -8,7 +8,7 @@ enum WorkMode: String, CaseIterable, Identifiable {
   case multivariate = "Multivariate"
 
   var id: Self { self }
-  var title: String { self == .design ? "Study design" : rawValue }
+  var title: String { localized(self == .design ? "Study design" : rawValue) }
   var icon: String {
     switch self {
     case .basic: "number"
@@ -27,12 +27,14 @@ extension StudyField {
 
   func formatted(in args: [String: String]) -> String {
     let arg = args[key] ?? initial
-    if style == "toggle" { return arg == "true" ? "On" : "Off" }
-    if style == "choice" { return choices.first { $0.key == arg }?.label ?? arg }
+    if style == "toggle" { return localized(arg == "true" ? "On" : "Off") }
+    if style == "choice" {
+      return choices.first { $0.key == arg }.map { localized($0.label) } ?? arg
+    }
     if style == "lines" {
       if key == "correlation" && arg.count < 512 { return arg }
       let count = arg.split(whereSeparator: \.isNewline).count
-      return count == 1 ? "1 line" : "\(count.formatted()) lines"
+      return count == 1 ? localized("1 line") : localizedFormat("%@ lines", count.formatted())
     }
     return arg.isEmpty ? "—" : arg
   }
@@ -67,7 +69,7 @@ struct StudyDraft: Equatable {
     guard kind == entry.kind else { throw Problem("Select a method to continue.") }
     let text = settings.normalized(count)
     guard !text.isEmpty, text.utf8.allSatisfy({ (48...57).contains($0) }), let n = Int(text) else {
-      throw Problem("Enter a whole number for \(entry.countLabel.lowercased()).")
+      throw Problem(localizedFormat("Enter a whole number for %@.", localized(entry.countLabel)))
     }
     var arguments = args
     for field in entry.fields {

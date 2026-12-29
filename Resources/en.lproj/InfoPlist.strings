@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "True Random Number Generator";
+"CFBundleName" = "True Random Number Generator";
+"NSCameraUsageDescription" = "Use differences between built-in camera frames as a physical input during sampling. Images stay in local memory.";
+"NSMicrophoneUsageDescription" = "Use built-in microphone sample differences as a physical input during sampling. Audio stays in local memory.";

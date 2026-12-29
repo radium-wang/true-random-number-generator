@@ -54,17 +54,65 @@ extension Origin {
   var caption: String {
     switch self {
     case .microphone:
-      "Best for small batches. About 11 seconds per block. Only the built-in mic is used. Audio stays in memory."
-    case .camera: "Built-in camera only. Virtual cameras are excluded. Frames stay in memory."
+      localized(
+        "Best for small batches. About 11 seconds per block. Only the built-in mic is used. Audio stays in memory."
+      )
+    case .camera:
+      localized("Built-in camera only. Virtual cameras are excluded. Frames stay in memory.")
     case .local:
-      "Built-in devices only. Virtual devices are excluded. Audio and frames stay in memory."
+      localized(
+        "Built-in devices only. Virtual devices are excluded. Audio and frames stay in memory.")
     case .hybrid:
-      "Requires both built-in sensors and lfdr.de. Local data stays on this Mac and is combined with remote bytes using XOR."
+      localized(
+        "Requires both built-in sensors and lfdr.de. Local data stays on this Mac and is combined with remote bytes using XOR."
+      )
     case .rdseed:
-      "Requires a compatible x86-64 processor. A virtual machine can emulate the instruction."
+      localized(
+        "Requires a compatible x86-64 processor. A virtual machine can emulate the instruction.")
     case .quantum:
-      "Requests random bytes from lfdr.de. The hardware claim relies on the provider. The camera and microphone stay off."
+      localized(
+        "Requests random bytes from lfdr.de. The hardware claim relies on the provider. The camera and microphone stay off."
+      )
     }
+  }
+}
+
+@MainActor
+struct WorkModeBar: View {
+  @ObservedObject var store: GeneratorStore
+  @State private var hovered: WorkMode?
+
+  var body: some View {
+    HStack(spacing: 7) {
+      ForEach(WorkMode.allCases) { mode in
+        let selected = mode == store.mode
+        Button {
+          store.select(mode)
+        } label: {
+          HStack(spacing: 7) {
+            Image(systemName: mode.icon).font(.system(size: 14, weight: .medium))
+            Text(mode.title).font(.system(size: 13, weight: selected ? .semibold : .medium))
+              .lineLimit(1).minimumScaleFactor(0.85)
+          }
+          .frame(maxWidth: .infinity, minHeight: 36)
+          .foregroundStyle(selected ? Palette.teal : Color.primary)
+          .background(
+            selected ? Palette.teal.opacity(0.11) : hovered == mode ? Palette.inset : Color.clear,
+            in: RoundedRectangle(cornerRadius: 9)
+          )
+          .contentShape(RoundedRectangle(cornerRadius: 9))
+        }
+        .buttonStyle(.plain)
+        .onHover { isInside in
+          if isInside { hovered = mode } else if hovered == mode { hovered = nil }
+        }
+        .disabled(store.busy)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+      }
+      LanguagePicker(store: store)
+    }
+    .padding(.horizontal, 14).padding(.vertical, 8)
+    .background(Palette.paper)
   }
 }
 
@@ -99,7 +147,7 @@ struct Workspace: View {
         .background(Palette.canvas)
         .overlay(alignment: .bottom) {
           if let note = store.note {
-            Label(note, systemImage: "checkmark.circle.fill")
+            Label(localized(note), systemImage: "checkmark.circle.fill")
               .font(.callout.weight(.medium))
               .lineLimit(2)
               .padding(.horizontal, 16)
@@ -125,13 +173,18 @@ struct Workspace: View {
   private var header: some View {
     HStack(spacing: 10) {
       if store.output == nil {
-        Text(store.mode == .basic ? "Distribution preview" : "Study preview").font(
-          .system(size: 21, weight: .semibold))
+        Text(store.mode == .basic ? localized("Distribution preview") : localized("Study preview"))
+          .font(
+            .system(size: 21, weight: .semibold))
       } else {
-        Picker("View", selection: $store.tab) {
-          Text("Preview").tag(WorkspaceTab.preview)
-          Text(store.imported ? "Imported" : (store.edited ? "Previous results" : "Results"))
-            .tag(WorkspaceTab.result)
+        Picker(localized("View"), selection: $store.tab) {
+          Text(localized("Preview")).tag(WorkspaceTab.preview)
+          Text(
+            store.imported
+              ? localized("Imported")
+              : (store.edited ? localized("Previous results") : localized("Results"))
+          )
+          .tag(WorkspaceTab.result)
         }
         .labelsHidden().pickerStyle(.segmented)
         .controlSize(.large).frame(width: 255, alignment: .leading)
@@ -140,9 +193,9 @@ struct Workspace: View {
       Button {
         store.importFile()
       } label: {
-        Label("Verify JSON", systemImage: "doc.badge.checkmark")
+        Label(localized("Verify JSON"), systemImage: "doc.badge.checkmark")
       }
-      .help("Open and verify a saved JSON batch  ⌘O")
+      .help(localized("Open and verify a saved JSON batch  ⌘O"))
       .disabled(store.busy)
       Button {
         store.showAbout = true
@@ -151,8 +204,8 @@ struct Workspace: View {
       }
       .buttonStyle(.plain)
       .foregroundStyle(.secondary)
-      .help("How sampling and verification work")
-      .accessibilityLabel("How sampling and verification work")
+      .help(localized("How sampling and verification work"))
+      .accessibilityLabel(localized("How sampling and verification work"))
     }
     .frame(height: 32)
   }
@@ -161,10 +214,10 @@ struct Workspace: View {
     if let message = store.progress {
       HStack(spacing: 10) {
         ProgressView().controlSize(.small)
-        Text(message).font(.callout.weight(.medium))
+        Text(localized(message)).font(.callout.weight(.medium))
         Spacer()
         if store.viewingResult {
-          Text("Previous batch below").font(.caption).foregroundStyle(.secondary)
+          Text(localized("Previous batch below")).font(.caption).foregroundStyle(.secondary)
         }
       }
       .padding(12)
@@ -172,7 +225,7 @@ struct Workspace: View {
     } else if let message = store.issue {
       HStack(alignment: .top, spacing: 10) {
         Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.caution)
-        Text(message).font(.callout).textSelection(.enabled)
+        Text(localized(message)).font(.callout).textSelection(.enabled)
           .frame(maxWidth: .infinity, alignment: .leading)
           .fixedSize(horizontal: false, vertical: true)
         Button {
@@ -180,7 +233,7 @@ struct Workspace: View {
         } label: {
           Image(systemName: "xmark")
         }
-        .buttonStyle(.plain).accessibilityLabel("Dismiss")
+        .buttonStyle(.plain).accessibilityLabel(localized("Dismiss"))
       }
       .padding(12)
       .background(Color.orange.opacity(0.11), in: RoundedRectangle(cornerRadius: 10))
@@ -195,14 +248,14 @@ private struct Sidebar: View {
   var body: some View {
     VStack(spacing: 0) {
       HStack {
-        Label("Parameters", systemImage: "slider.horizontal.3")
+        Label(localized("Parameters"), systemImage: "slider.horizontal.3")
           .font(.system(size: 17, weight: .semibold))
         Spacer()
-        Button("Reset") { store.reset() }
+        Button(localized("Reset")) { store.reset() }
           .buttonStyle(.plain)
           .foregroundStyle(Palette.teal)
           .disabled(store.busy || !store.canReset)
-          .help("Reset this method and the source. Keep the last results.")
+          .help(localized("Reset this method and the source. Keep the last results."))
       }
       .padding(.horizontal, 20).frame(height: 54)
       Divider()
@@ -226,14 +279,14 @@ private struct Sidebar: View {
       Divider()
       VStack(spacing: 11) {
         if let invalid = store.invalid {
-          Label(invalid, systemImage: "exclamationmark.circle.fill")
+          Label(localized(invalid), systemImage: "exclamationmark.circle.fill")
             .font(.callout).foregroundStyle(Palette.caution)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         if store.busy {
           Button(action: store.cancel) {
-            Label("Stop", systemImage: "stop.fill").frame(maxWidth: .infinity)
+            Label(localized("Stop"), systemImage: "stop.fill").frame(maxWidth: .infinity)
           }
           .buttonStyle(PrimaryButton(stopping: true))
           .keyboardShortcut(.cancelAction)
@@ -241,7 +294,7 @@ private struct Sidebar: View {
           Button(action: store.generate) {
             HStack {
               Label(
-                store.settings.source.online ? "Generate online" : "Generate",
+                store.settings.source.online ? localized("Generate online") : localized("Generate"),
                 systemImage: store.settings.source.online ? "network" : "waveform")
               Spacer()
               Text("⌘ ↩").font(.system(size: 13, weight: .medium))
@@ -261,29 +314,30 @@ private struct Sidebar: View {
     VStack(alignment: .leading, spacing: 10) {
       VStack(alignment: .leading, spacing: 6) {
         HStack {
-          heading("Distribution")
+          heading(localized("Distribution"))
           Spacer()
-          Picker("Distribution", selection: $store.settings.distribution) {
+          Picker(localized("Distribution"), selection: $store.settings.distribution) {
             ForEach(Distribution.allCases) { Text($0.name).tag($0) }
           }
           .labelsHidden().pickerStyle(.menu).controlSize(.large)
         }
-        Text(store.settings.distribution.detail).smallCaption()
+        Text(localized(store.settings.distribution.detail)).smallCaption()
       }
       distributionFields
       HStack(alignment: .top, spacing: 12) {
-        NumericField("Sample size", $store.settings.count).help("1 to 100,000")
+        NumericField(localized("Sample size"), $store.settings.count).help(
+          localized("1 to 100,000"))
         VStack(alignment: .leading, spacing: 6) {
-          Text("Decimals").font(.callout.weight(.medium))
+          Text(localized("Decimals")).font(.callout.weight(.medium))
           if store.settings.distribution.discrete {
-            Label("Integers only", systemImage: "lock.fill")
+            Label(localized("Integers only"), systemImage: "lock.fill")
               .font(.callout).foregroundStyle(.secondary)
               .frame(maxWidth: .infinity, minHeight: 31)
               .background(Palette.inset, in: RoundedRectangle(cornerRadius: 7))
           } else {
-            Picker("Decimals", selection: $store.settings.decimals) {
+            Picker(localized("Decimals"), selection: $store.settings.decimals) {
               ForEach(0...9, id: \.self) { i in
-                Text(i == 0 ? "0  ·  Integer" : "\(i)").tag(i)
+                Text(i == 0 ? localized("0  ·  Integer") : String(i)).tag(i)
               }
             }
             .labelsHidden().pickerStyle(.menu).controlSize(.large)
@@ -299,39 +353,39 @@ private struct Sidebar: View {
     switch store.settings.distribution {
     case .uniform:
       HStack {
-        Text("Range").font(.callout.weight(.medium))
+        Text(localized("Range")).font(.callout.weight(.medium))
         Spacer()
-        Picker("Range mode", selection: $store.settings.bounds) {
-          Text("Bounds").tag(BoundsMode.ends)
-          Text("Center ±").tag(BoundsMode.centered)
+        Picker(localized("Range mode"), selection: $store.settings.bounds) {
+          Text(localized("Bounds")).tag(BoundsMode.ends)
+          Text(localized("Center ±")).tag(BoundsMode.centered)
         }
         .labelsHidden().pickerStyle(.segmented)
       }
       if store.settings.bounds == .ends {
         HStack(spacing: 12) {
-          NumericField("Minimum", $store.settings.lower)
-          NumericField("Maximum", $store.settings.upper)
+          NumericField(localized("Minimum"), $store.settings.lower)
+          NumericField(localized("Maximum"), $store.settings.upper)
         }
       } else {
         HStack(spacing: 12) {
-          NumericField("Center", $store.settings.uniformMean)
-          NumericField("Half-width ±", $store.settings.uniformRadius)
+          NumericField(localized("Center"), $store.settings.uniformMean)
+          NumericField(localized("Half-width ±"), $store.settings.uniformRadius)
         }
       }
     case .normal:
       HStack(spacing: 12) {
-        NumericField("Mean μ", $store.settings.normalMean)
-        NumericField("Std. dev. σ", $store.settings.normalSD)
+        NumericField(localized("Mean μ"), $store.settings.normalMean)
+        NumericField(localized("Std. dev. σ"), $store.settings.normalSD)
       }
     case .poisson:
-      NumericField("Mean count λ", $store.settings.poissonMean)
+      NumericField(localized("Mean count λ"), $store.settings.poissonMean)
     case .exponential:
-      NumericField("Mean waiting time", $store.settings.exponentialMean)
+      NumericField(localized("Mean waiting time"), $store.settings.exponentialMean)
     case .binomial:
       HStack(spacing: 12) {
-        NumericField("Trials n", $store.settings.binomialTrials)
-        NumericField("Success rate p", $store.settings.binomialP).help(
-          "Greater than 0 and less than 1")
+        NumericField(localized("Trials n"), $store.settings.binomialTrials)
+        NumericField(localized("Success rate p"), $store.settings.binomialP).help(
+          localized("Greater than 0 and less than 1"))
       }
     }
   }
@@ -339,20 +393,23 @@ private struct Sidebar: View {
   private var constraints: some View {
     VStack(alignment: .leading, spacing: 8) {
       if store.settings.distribution != .uniform {
-        toggle("Limit individual values", $store.settings.applyRadius)
+        toggle(localized("Limit individual values"), $store.settings.applyRadius)
         if store.settings.applyRadius {
-          NumericField("Max. deviation from target ±", $store.settings.radius)
-          Text("Truncation changes the probabilities and can shift the expected value.")
+          NumericField(localized("Max. deviation from target ±"), $store.settings.radius)
+          Text(localized("Truncation changes the probabilities and can shift the expected value."))
             .smallCaption()
         }
       }
-      toggle("Constrain the sample mean", $store.settings.applyTolerance)
+      toggle(localized("Constrain the sample mean"), $store.settings.applyTolerance)
       if store.settings.applyTolerance {
-        NumericField("Mean tolerance ±", $store.settings.tolerance)
-        Text("Zero requires an exact mean. Tight limits can cause dependence or prevent a draw.")
-          .smallCaption()
+        NumericField(localized("Mean tolerance ±"), $store.settings.tolerance)
+        Text(
+          localized(
+            "Zero requires an exact mean. Tight limits can cause dependence or prevent a draw.")
+        )
+        .smallCaption()
       } else {
-        Text("Allow natural variation in the sample mean.").smallCaption()
+        Text(localized("Allow natural variation in the sample mean.")).smallCaption()
       }
     }
   }
@@ -361,16 +418,16 @@ private struct Sidebar: View {
     VStack(alignment: .leading, spacing: 7) {
       HStack {
         VStack(alignment: .leading, spacing: 3) {
-          heading("Source")
+          heading(localized("Source"))
           Label(
-            store.settings.source.online ? "Online" : "Offline",
+            store.settings.source.online ? localized("Online") : localized("Offline"),
             systemImage: store.settings.source.online ? "network" : "lock.fill"
           )
           .font(.caption.weight(.medium))
           .foregroundStyle(store.settings.source.online ? Palette.caution : Palette.teal)
         }
         Spacer()
-        Picker("Source", selection: $store.settings.source) {
+        Picker(localized("Source"), selection: $store.settings.source) {
           ForEach(Origin.allCases) { origin in
             Text(origin.name).tag(origin)
           }
@@ -378,8 +435,8 @@ private struct Sidebar: View {
         .labelsHidden().pickerStyle(.menu).controlSize(.large)
       }
       Text(store.settings.source.caption).smallCaption()
-      toggle("Include local timing", $store.settings.timing)
-        .help("Mix in CPU, memory and cached read timings.")
+      toggle(localized("Include local timing"), $store.settings.timing)
+        .help(localized("Mix in CPU, memory and cached read timings."))
     }
   }
 

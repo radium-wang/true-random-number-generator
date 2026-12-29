@@ -5,21 +5,21 @@ enum Distribution: String, Codable, CaseIterable, Identifiable {
   var id: Self { self }
   var name: String {
     switch self {
-    case .uniform: "Uniform"
-    case .normal: "Normal"
-    case .poisson: "Poisson"
-    case .exponential: "Exponential"
-    case .binomial: "Binomial"
+    case .uniform: localized("Uniform")
+    case .normal: localized("Normal")
+    case .poisson: localized("Poisson")
+    case .exponential: localized("Exponential")
+    case .binomial: localized("Binomial")
     }
   }
   var discrete: Bool { self == .poisson || self == .binomial }
   var detail: String {
     switch self {
-    case .uniform: "All values on the selected grid have the same probability."
-    case .normal: "Mean sets the center. Standard deviation sets the spread."
-    case .poisson: "Count events at a given average rate."
-    case .exponential: "Sample nonnegative waiting times."
-    case .binomial: "Count successes in a fixed number of trials."
+    case .uniform: localized("All values on the selected grid have the same probability.")
+    case .normal: localized("Mean sets the center. Standard deviation sets the spread.")
+    case .poisson: localized("Count events at a given average rate.")
+    case .exponential: localized("Sample nonnegative waiting times.")
+    case .binomial: localized("Count successes in a fixed number of trials.")
     }
   }
 }
@@ -37,12 +37,12 @@ enum Origin: String, Codable, CaseIterable, Identifiable {
   var id: Self { self }
   var name: String {
     switch self {
-    case .local: "Camera + microphone"
-    case .camera: "Built-in camera"
-    case .microphone: "Built-in microphone"
-    case .hybrid: "Local + quantum"
-    case .quantum: "External quantum"
-    case .rdseed: "Processor RDSEED"
+    case .local: localized("Camera + microphone")
+    case .camera: localized("Built-in camera")
+    case .microphone: localized("Built-in microphone")
+    case .hybrid: localized("Local + quantum")
+    case .quantum: localized("External quantum")
+    case .rdseed: localized("Processor RDSEED")
     }
   }
 }
@@ -78,10 +78,11 @@ struct Channel: Decodable, Sendable, Identifiable {
   let samples, changes, levels: Int
   let included: Bool
   var name: String {
-    [
-      "mic": "Microphone differences", "camera": "Frame differences", "cpu": "CPU timing",
-      "memory": "Memory access", "cached_read": "Cached reads",
-    ][id] ?? id
+    localized(
+      [
+        "mic": "Microphone differences", "camera": "Frame differences", "cpu": "CPU timing",
+        "memory": "Memory access", "cached_read": "Cached reads",
+      ][id] ?? id)
   }
 }
 struct SensorHealth: Decodable, Sendable, Identifiable {
@@ -110,10 +111,10 @@ struct Stats: Decodable, Sendable {
   let histogram: [Int]
   var status: String {
     switch distributionStatus {
-    case "consistent": "Within DKW band"
-    case "review": "Review distribution"
-    case "small": "Fewer than 30 values"
-    default: "Conditional sample"
+    case "consistent": localized("Within DKW band")
+    case "review": localized("Review distribution")
+    case "small": localized("Fewer than 30 values")
+    default: localized("Conditional sample")
     }
   }
 }

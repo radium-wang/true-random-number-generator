@@ -12,15 +12,20 @@ def command(*args):
     return subprocess.check_output(args, cwd=ROOT, text=True).strip()
 
 
-def notices(remote):
+def notices(remote, targets=None):
     host = next(line[6:] for line in command("rustc", "-vV").splitlines()
                 if line.startswith("host: "))
     flags = [] if remote else ["--no-default-features"]
-    data = json.loads(command("cargo", "metadata", "--format-version", "1", "--locked",
-                              "--filter-platform", host, *flags))
+    targets = targets or [host]
+    packages = {}
+    for target in sorted(set(targets)):
+        data = json.loads(command("cargo", "metadata", "--format-version", "1", "--locked",
+                                  "--filter-platform", target, *flags))
+        for pkg in data["packages"]:
+            packages[pkg["id"]] = pkg
     files = {}
-    parts = ["Third-party software notices", "Rust build target " + host, ""]
-    for pkg in sorted(data["packages"], key=lambda p: (p["name"], p["version"])):
+    parts = ["Third-party software notices", "Rust targets " + ", ".join(sorted(set(targets))), ""]
+    for pkg in sorted(packages.values(), key=lambda p: (p["name"], p["version"])):
         if not pkg["source"]:
             continue
         label = f'{pkg["name"]} {pkg["version"]}'
@@ -42,7 +47,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--remote", action="store_true")
+    parser.add_argument("--target", action="append")
     args = parser.parse_args()
-    for name, data in notices(args.remote):
+    for name, data in notices(args.remote, args.target):
         with (args.directory / name).open("xb") as f:
             f.write(data)

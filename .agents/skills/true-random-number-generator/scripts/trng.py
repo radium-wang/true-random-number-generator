@@ -58,9 +58,9 @@ def stamp():
     return h.hexdigest()
 
 
-def manifest(directory, input_hash):
+def manifest(directory, input_hash, names=FILES):
     lines = [input_hash + "  sources"]
-    lines += [sha(directory / name) + "  " + name for name in FILES]
+    lines += [sha(directory / name) + "  " + name for name in names]
     return "\n".join(lines) + "\n"
 
 

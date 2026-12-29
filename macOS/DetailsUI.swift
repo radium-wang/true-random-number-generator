@@ -10,9 +10,9 @@ struct BatchDetails: View {
   var body: some View {
     VStack(spacing: 0) {
       HStack(alignment: .firstTextBaseline) {
-        Text("Source & checks").font(.system(size: 21, weight: .semibold))
+        Text(localized("Source & checks")).font(.system(size: 21, weight: .semibold))
         Spacer()
-        Text(store.imported ? "Imported batch" : "Generated here")
+        Text(store.imported ? localized("Imported batch") : localized("Generated here"))
           .font(.callout.weight(.medium)).foregroundStyle(Palette.teal)
       }
       .padding(20)
@@ -23,20 +23,26 @@ struct BatchDetails: View {
           case .values(let shot): sampleInfo(shot.batch)
           case .study(let shot): studyInfo(shot.batch)
           }
-          group("Source record", icon: output.source.icon) {
+          group(localized("Source record"), icon: output.source.icon) {
             row(
-              "Primary source",
-              output.source.name + (output.source.online ? " · lfdr.de" : " · Offline"))
-            row("Input", "\(receipt.deliveredBytes.formatted()) bytes")
-            row("Available after processing", "\(receipt.usableBytes.formatted()) bytes")
+              localized("Primary source"),
+              output.source.name + " · " + (output.source.online ? "lfdr.de" : localized("Offline"))
+            )
+            row(localized("Input"), localizedFormat("%@ bytes", receipt.deliveredBytes.formatted()))
             row(
-              "Consumed",
-              "\(receipt.usedBits.formatted()) bits · \(receipt.blocks.formatted()) blocks")
+              localized("Available after processing"),
+              localizedFormat("%@ bytes", receipt.usableBytes.formatted()))
+            row(
+              localized("Consumed"),
+              localizedFormat(
+                "%@ bits · %@ blocks", receipt.usedBits.formatted(), receipt.blocks.formatted()))
             if !receipt.channels.isEmpty {
               Divider()
               channelTable
               Text(
-                "Changes count unequal consecutive timings or nonzero sensor differences. These counts do not estimate entropy."
+                localized(
+                  "Changes count unequal consecutive timings or nonzero sensor differences. These counts do not estimate entropy."
+                )
               )
               .smallCaption()
             }
@@ -44,26 +50,32 @@ struct BatchDetails: View {
               Divider()
               sensorTable
               Text(
-                "Peak share is the largest fraction of one difference value in any window. The microphone check uses the low byte."
+                localized(
+                  "Peak share is the largest fraction of one difference value in any window. The microphone check uses the low byte."
+                )
               )
               .smallCaption()
             }
             if let local = receipt.localConditioned {
               Divider()
-              bitHealth("Processed local data", local)
+              bitHealth(localized("Processed local data"), local)
             }
             if let incoming = receipt.incoming {
               Divider()
-              bitHealth(output.source == .rdseed ? "Processor input" : "Remote input", incoming)
+              bitHealth(
+                output.source == .rdseed ? localized("Processor input") : localized("Remote input"),
+                incoming)
             }
             Divider()
-            bitHealth("Final input stream", receipt.conditioned)
+            bitHealth(localized("Final input stream"), receipt.conditioned)
           }
-          group("Verification record", icon: "doc.text.magnifyingglass") {
-            digest("Input commitment", receipt.inputCommitment)
-            digest("Batch checksum", output.id)
+          group(localized("Verification record"), icon: "doc.text.magnifyingglass") {
+            digest(localized("Input commitment"), receipt.inputCommitment)
+            digest(localized("Batch checksum"), output.id)
             Text(
-              "The values and checks match the saved record. No raw sensor media is included. Checksums cannot authenticate a device or prove randomness."
+              localized(
+                "The values and checks match the saved record. No raw sensor media is included. Checksums cannot authenticate a device or prove randomness."
+              )
             )
             .smallCaption()
           }
@@ -74,10 +86,10 @@ struct BatchDetails: View {
       Divider()
       HStack {
         if let note = store.note {
-          Text(note).font(.callout).foregroundStyle(Palette.teal).lineLimit(1)
+          Text(localized(note)).font(.callout).foregroundStyle(Palette.teal).lineLimit(1)
         }
         Spacer()
-        Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+        Button(localized("Done")) { dismiss() }.keyboardShortcut(.defaultAction)
       }
       .padding(.horizontal, 20).padding(.vertical, 14)
     }
@@ -86,33 +98,44 @@ struct BatchDetails: View {
     .tint(Palette.teal)
   }
 
+  private func timestamp(_ seconds: TimeInterval) -> String {
+    let style = Date.FormatStyle(date: .abbreviated, time: .standard, locale: store.language.locale)
+      .timeZone()
+    return Date(timeIntervalSince1970: seconds).formatted(style)
+  }
+
   private func sampleInfo(_ batch: Batch) -> some View {
     let config = batch.config
     return Group {
-      group("Sample parameters", icon: "slider.horizontal.3") {
+      group(localized("Sample parameters"), icon: "slider.horizontal.3") {
         row(
-          "Generated",
-          Date(timeIntervalSince1970: batch.created)
-            .formatted(date: .abbreviated, time: .standard))
-        row("Distribution", config.distribution.name + " · " + Display.count(config))
-        row("Parameters", parameters(config))
+          localized("Generated"),
+          timestamp(batch.created))
+        row(localized("Distribution"), config.distribution.name + " · " + Display.count(config))
+        row(localized("Parameters"), parameters(config))
         if config.distribution != .uniform && !config.radius.isEmpty {
-          row("Maximum deviation per value", "± " + config.radius)
+          row(localized("Maximum deviation per value"), "± " + config.radius)
         }
-        row("Sample mean tolerance", config.tolerance.isEmpty ? "Off" : "± " + config.tolerance)
-        row("Attempts", batch.attempts.formatted())
+        row(
+          localized("Sample mean tolerance"),
+          config.tolerance.isEmpty ? localized("Off") : "± " + config.tolerance)
+        row(localized("Attempts"), batch.attempts.formatted())
       }
-      group("Sample summary", icon: "chart.bar.xaxis") {
-        row("Target mean", Display.baseline(config, fallback: batch.summary.target))
-        row("Sample mean", Display.mean(batch, digits: 15))
-        row("Absolute mean deviation", Display.decimal(batch.summary.deviation, digits: 12))
+      group(localized("Sample summary"), icon: "chart.bar.xaxis") {
+        row(localized("Target mean"), Display.baseline(config, fallback: batch.summary.target))
+        row(localized("Sample mean"), Display.mean(batch, digits: 15))
+        row(
+          localized("Absolute mean deviation"), Display.decimal(batch.summary.deviation, digits: 12)
+        )
         if let value = batch.summary.dkwD, let limit = batch.summary.dkwLimit {
           row(
-            "Maximum CDF difference",
-            Display.decimal(value) + "  ·  Limit " + Display.decimal(limit))
+            localized("Maximum CDF difference"),
+            localizedFormat("%@  ·  Limit %@", Display.decimal(value), Display.decimal(limit)))
         }
         Text(
-          "The mean target comes from the original parameters. Rounding or truncation can change the expected value."
+          localized(
+            "The mean target comes from the original parameters. Rounding or truncation can change the expected value."
+          )
         ).smallCaption()
         Text(statusText(batch.summary)).smallCaption()
       }
@@ -123,34 +146,40 @@ struct BatchDetails: View {
     let config = batch.config
     let method = store.catalog.first { $0.kind == config.kind }
     return Group {
-      group("Study parameters", icon: "slider.horizontal.3") {
+      group(localized("Study parameters"), icon: "slider.horizontal.3") {
         row(
-          "Generated",
-          Date(timeIntervalSince1970: batch.created).formatted(date: .abbreviated, time: .standard))
-        row("Method", method?.title ?? config.kind)
-        row(method?.countLabel ?? "Count", config.count.formatted())
-        if method?.precision == true { row("Output decimals", String(config.decimals)) }
+          localized("Generated"),
+          timestamp(batch.created))
+        row(localized("Method"), method.map { localized($0.title) } ?? config.kind)
+        row(method.map { localized($0.countLabel) } ?? localized("Count"), config.count.formatted())
+        if method?.precision == true { row(localized("Output decimals"), String(config.decimals)) }
         ForEach(method?.fields.filter { $0.visible(in: config.args) } ?? []) { field in
-          row(field.label, field.formatted(in: config.args))
+          row(field.displayLabel, field.formatted(in: config.args))
         }
-        Text(batch.layout.description).smallCaption()
+        Text(localized(batch.layout.description)).smallCaption()
       }
       if !store.tableMeans.isEmpty {
-        group("Means calculated from the table", icon: "chart.bar.xaxis") {
+        group(localized("Means calculated from the table"), icon: "chart.bar.xaxis") {
           ForEach(store.tableMeans.indices, id: \.self) { i in
-            row(store.tableMeans[i].label, store.tableMeans[i].value)
+            let metric = store.tableMeans[i].localizedMean
+            row(metric.label, metric.value)
           }
           Text(
-            "Calculated locally from the displayed columns. Each observation has equal weight. The ≈ symbol marks rounding to 15 decimal places."
+            localized(
+              "Calculated locally from the displayed columns. Each observation has equal weight. The ≈ symbol marks rounding to 15 decimal places."
+            )
           ).smallCaption()
         }
       }
-      group("Saved study summary", icon: "tablecells") {
+      group(localized("Saved study summary"), icon: "tablecells") {
         ForEach(batch.summary.indices, id: \.self) { i in
-          row(batch.summary[i].label, batch.summary[i].value)
+          let metric = batch.displayMetric(at: i)
+          row(metric.label, metric.value)
         }
         Text(
-          "The saved table is checked against its study design. Summary measures alone cannot establish source randomness."
+          localized(
+            "The saved table is checked against its study design. Summary measures alone cannot establish source randomness."
+          )
         ).smallCaption()
       }
     }
@@ -160,12 +189,13 @@ struct BatchDetails: View {
     switch config.distribution {
     case .uniform:
       config.radius.isEmpty
-        ? "Min \(config.lower)  ·  Max \(config.upper)"
-        : "Center \(config.mean)  ±  \(config.radius)"
-    case .normal: "Mean \(config.mean)  ·  SD \(config.sd)"
-    case .poisson: "Mean count \(config.mean)"
-    case .exponential: "Mean waiting time \(config.mean)"
-    case .binomial: "Trials \(config.trials)  ·  Probability \(config.probability)"
+        ? localizedFormat("Min %@  ·  Max %@", config.lower, config.upper)
+        : localizedFormat("Center %@  ±  %@", config.mean, config.radius)
+    case .normal: localizedFormat("Mean %@  ·  SD %@", config.mean, config.sd)
+    case .poisson: localizedFormat("Mean count %@", config.mean)
+    case .exponential: localizedFormat("Mean waiting time %@", config.mean)
+    case .binomial:
+      localizedFormat("Trials %lld  ·  Probability %@", config.trials, config.probability)
     }
   }
 
@@ -196,12 +226,12 @@ struct BatchDetails: View {
   private var channelTable: some View {
     Grid(alignment: .trailing, horizontalSpacing: 12, verticalSpacing: 8) {
       GridRow {
-        Text("Channel").gridColumnAlignment(.leading).frame(
+        Text(localized("Channel")).gridColumnAlignment(.leading).frame(
           maxWidth: .infinity, alignment: .leading)
-        Text("Samples")
-        Text("Changes")
-        Text("Levels")
-        Text("Status")
+        Text(localized("Samples"))
+        Text(localized("Changes"))
+        Text(localized("Levels"))
+        Text(localized("Status"))
       }
       .foregroundStyle(.secondary)
       ForEach(receipt.channels) { channel in
@@ -210,7 +240,7 @@ struct BatchDetails: View {
           Text(channel.samples.formatted())
           Text(channel.changes.formatted())
           Text(channel.levels.formatted())
-          Text(channel.included ? "Included" : "Skipped")
+          Text(channel.included ? localized("Included") : localized("Skipped"))
             .foregroundStyle(channel.included ? Palette.teal : Color.secondary)
         }
       }
@@ -221,15 +251,15 @@ struct BatchDetails: View {
   private var sensorTable: some View {
     Grid(alignment: .trailing, horizontalSpacing: 14, verticalSpacing: 8) {
       GridRow {
-        Text("Raw difference").gridColumnAlignment(.leading).frame(
+        Text(localized("Raw difference")).gridColumnAlignment(.leading).frame(
           maxWidth: .infinity, alignment: .leading)
-        Text("Peak share")
-        Text("Longest run")
+        Text(localized("Peak share"))
+        Text(localized("Longest run"))
       }
       .foregroundStyle(.secondary)
       ForEach(receipt.sensors) { sensor in
         GridRow {
-          Text(sensor.id == "camera" ? "Camera" : "Microphone")
+          Text(sensor.id == "camera" ? localized("Camera") : localized("Microphone"))
           Text(Display.probability(Double(sensor.worstSymbolPpm) / 1_000_000))
           Text(sensor.longestIdentical.formatted())
         }
@@ -242,9 +272,9 @@ struct BatchDetails: View {
     VStack(alignment: .leading, spacing: 9) {
       Text(heading).font(.system(size: 13, weight: .medium))
       row(
-        "Fraction of one bits",
+        localized("Fraction of one bits"),
         Display.probability(Double(health.ones) / Double(max(1, health.bits))))
-      row("Longest identical run", "\(health.longestRun) bits")
+      row(localized("Longest identical run"), localizedFormat("%lld bits", health.longestRun))
     }
   }
 
@@ -254,11 +284,12 @@ struct BatchDetails: View {
         Text(title).font(.callout).foregroundStyle(.secondary)
         Spacer()
         Button {
-          store.copy(content, "Copied " + title)
+          store.copy(content, localizedFormat("Copied %@", title))
         } label: {
           Image(systemName: "doc.on.doc")
         }
-        .buttonStyle(.plain).help("Copy " + title).accessibilityLabel("Copy " + title)
+        .buttonStyle(.plain).help(localizedFormat("Copy %@", title)).accessibilityLabel(
+          localizedFormat("Copy %@", title))
       }
       Text(content).font(.system(size: 12, design: .monospaced)).textSelection(.enabled)
         .fixedSize(horizontal: false, vertical: true)
@@ -271,33 +302,43 @@ struct AboutGenerator: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 14) {
-      Text("True Random Number Generator").font(.system(size: 20, weight: .semibold))
+      Text(localized("True Random Number Generator")).font(.system(size: 20, weight: .semibold))
       Divider()
       ScrollView {
         VStack(alignment: .leading, spacing: 17) {
-          section("Choose a task", "square.grid.2x2") {
+          section(localized("Choose a task"), "square.grid.2x2") {
             Text(
-              "Choose Basic samples for five common distributions or Distributions for additional laws. Use Random means to draw a mean parameter per group or observation, Study design for sampling and assignment, and Multivariate for vectors and matrices."
+              localized(
+                "Choose Basic samples for five common distributions or Distributions for additional laws. Use Random means to draw a mean parameter per group or observation, Study design for sampling and assignment, and Multivariate for vectors and matrices."
+              )
             )
           }
-          section("Physical inputs", "waveform") {
+          section(localized("Physical inputs"), "waveform") {
             Text(
-              "Generation defaults to the built-in camera and microphone. The app excludes virtual devices and processes raw media in memory. Local timings supplement the primary input. The two online modes rely on the external provider’s hardware claim. Hybrid mode requires both inputs."
+              localized(
+                "Generation defaults to the built-in camera and microphone. The app excludes virtual devices and processes raw media in memory. Local timings supplement the primary input. The two online modes rely on the external provider’s hardware claim. Hybrid mode requires both inputs."
+              )
             )
           }
-          section("Means and limits", "chart.bar.xaxis") {
+          section(localized("Means and limits"), "chart.bar.xaxis") {
             Text(
-              "Standard deviation describes spread before rounding. A hard limit restricts individual grid values. The bounded normal law rounds first and keeps values inside the bounds. This can shift the expected value. A shared random mean or a sample mean constraint can make values dependent."
+              localized(
+                "Standard deviation describes spread before rounding. A hard limit restricts individual grid values. The bounded normal law rounds first and keeps values inside the bounds. This can shift the expected value. A shared random mean or a sample mean constraint can make values dependent."
+              )
             )
           }
-          section("What checks tell you", "checkmark.circle") {
+          section(localized("What checks tell you"), "checkmark.circle") {
             Text(
-              "Health checks can catch some failures. Passing them cannot prove randomness. Available entropy depends on the hardware, environment and processing. This app has no entropy-source certification."
+              localized(
+                "Health checks can catch some failures. Passing them cannot prove randomness. Available entropy depends on the hardware, environment and processing. This app has no entropy-source certification."
+              )
             )
           }
-          section("Export and verify", "doc.on.doc") {
+          section(localized("Export and verify"), "doc.on.doc") {
             Text(
-              "CSV and TXT contain the data. Research tables include headers and use tabs in TXT files. Use de-identified codes only. JSON also saves parameters and a verification record. Verify JSON checks consistency without opening the camera or microphone."
+              localized(
+                "CSV and TXT contain the data. Research tables include headers and use tabs in TXT files. Use de-identified codes only. JSON also saves parameters and a verification record. Verify JSON checks consistency without opening the camera or microphone."
+              )
             )
           }
         }
@@ -305,7 +346,7 @@ struct AboutGenerator: View {
       }
       HStack {
         Spacer()
-        Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+        Button(localized("Done")) { dismiss() }.keyboardShortcut(.defaultAction)
       }
     }
     .padding(24)

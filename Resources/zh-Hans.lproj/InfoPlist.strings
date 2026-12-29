@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "真随机数生成器";
+"CFBundleName" = "真随机数生成器";
+"NSCameraUsageDescription" = "生成时提取内置摄像头相邻画面的像素差值作为物理输入。画面只在本机内存中处理。";
+"NSMicrophoneUsageDescription" = "生成时提取内置麦克风相邻采样的差值作为物理输入。音频只在本机内存中处理。";

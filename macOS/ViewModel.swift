@@ -93,9 +93,9 @@ enum ExportKind: String, CaseIterable, Identifiable {
   var id: Self { self }
   var title: String {
     switch self {
-    case .csv: "CSV spreadsheet"
-    case .txt: "TXT plain text"
-    case .json: "JSON with verification record"
+    case .csv: localized("CSV spreadsheet")
+    case .txt: localized("TXT plain text")
+    case .json: localized("JSON with verification record")
     }
   }
   var fileType: UTType {
@@ -118,6 +118,14 @@ enum WorkspaceTab: Int { case preview, result }
 
 @MainActor
 final class GeneratorStore: ObservableObject {
+  @Published var language = AppLanguage.current {
+    didSet {
+      guard language != oldValue else { return }
+      UserDefaults.standard.set(language.rawValue, forKey: AppLanguage.preferenceKey)
+      // Changing a presentation preference must not sample again or alter a batch.
+      if !busy { refresh(immediately: true) }
+    }
+  }
   @Published var settings = Settings() {
     didSet { if settings != oldValue { changed() } }
   }
@@ -438,14 +446,15 @@ final class GeneratorStore: ObservableObject {
     panel.canCreateDirectories = true
     panel.isExtensionHidden = false
     panel.nameFieldStringValue = "samples-\(output.id.prefix(10)).\(kind.rawValue)"
-    panel.prompt = "Export"
+    panel.prompt = localized("Export")
     switch (kind, output) {
     case (.json, _):
-      panel.message = "Includes the full data, parameters, and verification record."
+      panel.message = localized("Includes the full data, parameters, and verification record.")
     case (.txt, .study):
-      panel.message = "Saves a tab-separated table with headers. Export JSON for verification."
+      panel.message = localized(
+        "Saves a tab-separated table with headers. Export JSON for verification.")
     default:
-      panel.message = "Saves data only. Export JSON to verify the batch later."
+      panel.message = localized("Saves data only. Export JSON to verify the batch later.")
     }
     let finish: (NSApplication.ModalResponse) -> Void = { [weak self] response in
       guard response == .OK, let url = panel.url, let self else { return }
@@ -467,8 +476,9 @@ final class GeneratorStore: ObservableObject {
     panel.allowedContentTypes = [.json]
     panel.canChooseDirectories = false
     panel.allowsMultipleSelection = false
-    panel.prompt = "Open and verify"
-    panel.message = "Recompute the saved checks locally. This will not capture new sensor data."
+    panel.prompt = localized("Open and verify")
+    panel.message = localized(
+      "Recompute the saved checks locally. This will not capture new sensor data.")
     let finish: (NSApplication.ModalResponse) -> Void = { [weak self] response in
       guard response == .OK, let url = panel.url else { return }
       self?.checkFile(url)

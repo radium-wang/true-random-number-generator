@@ -42,7 +42,7 @@ fn processor(n: usize) -> Result<Zeroizing<Vec<u8>>> {
         // generator. One successfully retrieved CPU word supplies eight bytes.
         let mut device = rdrand::RdSeed::new().map_err(|_| "RDSEED is unavailable")?;
         let mut data = Zeroizing::new(vec![0; n]);
-        for word in data.chunks_exact_mut(8) {
+        for word in data.as_chunks_mut::<8>().0 {
             let mut v = device
                 .try_next_u64()
                 .map_err(|_| "RDSEED exhausted its hardware retries")?;

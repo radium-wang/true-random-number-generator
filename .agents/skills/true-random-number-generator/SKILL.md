@@ -5,7 +5,7 @@ description: Generate fresh physical-source random numbers and research randomiz
 
 # True Random Number Generator
 
-The script works from this repository or a complete portable skill package. The GUI can stay closed.
+The script works from this repository or a complete portable skill package. The GUI can stay closed. Respond in the user's language. Keep JSON keys, CSV headers, identifiers and data unchanged.
 
 1. Set `TRNG` to the absolute path of `scripts/trng.py` relative to this file. Run `python3 "$TRNG" sources`. On Windows use the Python launcher and equivalent paths. This checks the build without opening devices. The script uses an included binary when it matches the source, otherwise it builds with Rust 1.90+ and, on macOS, Xcode command line tools. Cargo may download locked dependencies during the first build. Set `CARGO_NET_OFFLINE=true` for an air-gapped build with cached dependencies.
 2. Honor the requested physical source and permission scope. For Mac built-ins, use `local` for both camera and microphone, `camera` or `microphone` for one device. The helper indicator only establishes that the helper exists. For a compatible x86-64 processor, explicitly set `"source":"rdseed"` when `rdseed_advertised` is true. A virtual machine may emulate this instruction. If a source fails, report the failure. Never substitute software-generated values, aged data, another device or a network service.

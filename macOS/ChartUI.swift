@@ -46,11 +46,13 @@ enum Display {
   }
 
   static func count(_ config: Config) -> String {
-    "n = \(config.count.formatted()) · " + precision(config.decimals)
+    localizedFormat("n = %@ · %@", config.count.formatted(), precision(config.decimals))
   }
 
   static func precision(_ decimals: Int) -> String {
-    decimals == 0 ? "Integer" : decimals == 1 ? "1 decimal" : "\(decimals) decimals"
+    decimals == 0
+      ? localized("Integer")
+      : decimals == 1 ? localized("1 decimal") : localizedFormat("%lld decimals", decimals)
   }
 }
 
@@ -75,7 +77,7 @@ private struct ChartData {
       // masses vary. Show the probability per grid point for uniform.
       heights = Array(repeating: 1 / Double(count), count: min(Int(count), 30))
       intervalMass = nil
-      caption = "Probability per value"
+      caption = localized("Probability per value")
     } else if let a = Int64(preview.left.replacingOccurrences(of: ".", with: "")),
       let b = Int64(preview.right.replacingOccurrences(of: ".", with: "")),
       b - a + 1 > Int64(preview.probabilities.count), !preview.probabilities.isEmpty
@@ -91,11 +93,11 @@ private struct ChartData {
         let upper = ((Int64(i) + 1) * span + n - 1) / n
         return mass / Double(upper - lower)
       }
-      caption = "Average probability per value · central range"
+      caption = localized("Average probability per value · central range")
     } else {
       heights = preview.probabilities
       intervalMass = nil
-      caption = "Probability per value · central range"
+      caption = localized("Probability per value · central range")
     }
   }
 
@@ -106,7 +108,7 @@ private struct ChartData {
     rate = false
     intervalMass = nil
     heights = batch.summary.histogram.map(Double.init)
-    caption = "Observed frequency"
+    caption = localized("Observed frequency")
   }
 
   func label(at index: Int) -> String {
@@ -118,7 +120,7 @@ private struct ChartData {
     let width = b - a + 1
     let l = a + (Int64(index) * width + n - 1) / n
     let h = a + ((Int64(index) + 1) * width + n - 1) / n - 1
-    let range = l == h ? fixed(l) : "\(fixed(l)) to \(fixed(h))"
+    let range = l == h ? fixed(l) : localizedFormat("%@ to %@", fixed(l), fixed(h))
     let value: String
     if !rate {
       value = Int(heights[index]).formatted()
@@ -126,10 +128,11 @@ private struct ChartData {
       value = Display.probability(heights[index])
     } else if let intervalMass {
       value =
-        "bin " + Display.probability(intervalMass[index]) + "  ·  avg. "
-        + Display.probability(heights[index])
+        localizedFormat(
+          "bin %@  ·  avg. %@", Display.probability(intervalMass[index]),
+          Display.probability(heights[index]))
     } else {
-      value = "each " + Display.probability(heights[index])
+      value = localizedFormat("each %@", Display.probability(heights[index]))
     }
     return range + "   ·   " + value
   }
@@ -149,7 +152,7 @@ private struct Histogram: View {
 
   var body: some View {
     let ceiling = data.heights.max() ?? 0
-    let unit = data.rate ? Display.probability(ceiling) : "\(Int(ceiling).formatted())"
+    let unit = data.rate ? Display.probability(ceiling) : Int(ceiling).formatted()
     VStack(alignment: .leading, spacing: 6) {
       HStack(spacing: 6) {
         RoundedRectangle(cornerRadius: 2).fill(Palette.bar).frame(width: 9, height: 9)
@@ -157,7 +160,7 @@ private struct Histogram: View {
           .foregroundStyle(hover == nil ? Color.secondary : Palette.teal)
           .monospacedDigit().lineLimit(1).minimumScaleFactor(0.72)
         Spacer()
-        Text("Peak \(unit)").monospacedDigit().foregroundStyle(.secondary)
+        Text(localizedFormat("Peak %@", unit)).monospacedDigit().foregroundStyle(.secondary)
       }
       .font(.system(size: 12, weight: .medium))
       GeometryReader { geo in
@@ -218,7 +221,7 @@ private struct Histogram: View {
     }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(data.caption)
-    .accessibilityValue("From \(data.left) to \(data.right), peak \(unit)")
+    .accessibilityValue(localizedFormat("From %@ to %@, peak %@", data.left, data.right, unit))
     .accessibilityChildren {
       ForEach(data.heights.indices, id: \.self) { index in Text(data.label(at: index)) }
     }
@@ -258,9 +261,9 @@ struct PreviewPanel: View {
   var body: some View {
     if let invalid = store.invalid {
       ContentUnavailableView {
-        Label("Check your settings", systemImage: "slider.horizontal.3")
+        Label(localized("Check your settings"), systemImage: "slider.horizontal.3")
       } description: {
-        Text(invalid)
+        Text(localized(invalid))
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .paper()
@@ -273,7 +276,7 @@ struct PreviewPanel: View {
             probabilityCard(model, config: config)
               .frame(minHeight: max(296, area.size.height - 164))
               .paper()
-            SourcePlan(source: config.source, timing: config.timing)
+            SourcePlan(source: config.source, timing: config.timing).id(store.language)
               .frame(minHeight: 148)
               .paper()
           }
@@ -281,7 +284,7 @@ struct PreviewPanel: View {
         .scrollBounceBehavior(.basedOnSize)
       }
     } else {
-      ProgressView("Calculating preview").controlSize(.small)
+      ProgressView(localized("Calculating preview")).controlSize(.small)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
   }
@@ -290,7 +293,7 @@ struct PreviewPanel: View {
     VStack(alignment: .leading, spacing: 16) {
       HStack(alignment: .firstTextBaseline) {
         Text(config.distribution.name).font(.system(size: 19, weight: .semibold))
-        Text(model.constrained ? "Before mean constraint" : "Theoretical")
+        Text(model.constrained ? localized("Before mean constraint") : localized("Theoretical"))
           .font(.callout).foregroundStyle(Palette.teal)
         Spacer()
         Text(Display.count(config)).font(.callout.weight(.medium)).foregroundStyle(.secondary)
@@ -298,26 +301,35 @@ struct PreviewPanel: View {
       Histogram(data: ChartData(preview: model, config: config)).frame(minHeight: 95)
       Divider()
       HStack(spacing: 14) {
-        Metric("Target mean", Display.baseline(config, fallback: model.target), highlight: true)
-          .help(
+        Metric(
+          localized("Target mean"), Display.baseline(config, fallback: model.target),
+          highlight: true
+        )
+        .help(
+          localized(
             "The reference for deviation limits. Rounding and truncation can shift the expected value."
           )
+        )
         if let n = model.choices {
-          Metric("Possible values", n.formatted())
+          Metric(localized("Possible values"), n.formatted())
         } else {
-          Metric("Output precision", Display.precision(config.decimals))
+          Metric(localized("Output precision"), Display.precision(config.decimals))
         }
         if let bits = model.idealMinBits {
-          Metric("Model min-entropy", Display.decimal(bits, digits: 3) + " bit")
+          Metric(
+            localized("Model min-entropy"),
+            localizedFormat("%@ bit", Display.decimal(bits, digits: 3)))
         } else {
-          Metric("Mean tolerance", "± " + config.tolerance)
+          Metric(localized("Mean tolerance"), "± " + config.tolerance)
         }
       }
       Label {
         Text(
           model.constrained
-            ? "Before the mean constraint. Conditioning can make values dependent."
-            : "Rounding and truncation can shift the mean. Model min-entropy does not measure source entropy."
+            ? localized("Before the mean constraint. Conditioning can make values dependent.")
+            : localized(
+              "Rounding and truncation can shift the mean. Model min-entropy does not measure source entropy."
+            )
         )
       } icon: {
         Image(systemName: model.constrained ? "exclamationmark.triangle" : "info.circle")
@@ -337,24 +349,30 @@ struct SourcePlan: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 13) {
       HStack {
-        Text("Acquisition").font(.system(size: 15, weight: .semibold))
+        Text(localized("Acquisition")).font(.system(size: 15, weight: .semibold))
         Spacer()
-        Text(source.online ? "Connects when you generate" : "Input is read only when you generate")
-          .font(.callout).foregroundStyle(.secondary)
+        Text(
+          source.online
+            ? localized("Connects when you generate")
+            : localized("Input is read only when you generate")
+        )
+        .font(.callout).foregroundStyle(.secondary)
       }
       HStack(spacing: 12) {
         planItem(source.icon, source.name)
         if timing {
           Image(systemName: "plus").foregroundStyle(.secondary).font(.caption)
-          planItem("cpu", "Local timing")
+          planItem("cpu", localized("Local timing"))
         }
         Image(systemName: "arrow.right").foregroundStyle(.secondary)
-        planItem("waveform.path.ecg", "Check & extract")
+        planItem("waveform.path.ecg", localized("Check & extract"))
       }
       Text(
         timing
-          ? "CPU, memory and cached read timings supplement the source. Failed source checks stop generation."
-          : "Local timing is off. Failed source checks stop generation."
+          ? localized(
+            "CPU, memory and cached read timings supplement the source. Failed source checks stop generation."
+          )
+          : localized("Local timing is off. Failed source checks stop generation.")
       )
       .smallCaption()
     }
@@ -406,25 +424,25 @@ struct BatchPanel: View {
         Spacer()
         Label(origin.name, systemImage: origin.icon).font(.callout).foregroundStyle(Palette.teal)
           .lineLimit(1).minimumScaleFactor(0.8)
-        Button("Source & checks") { store.showDetails = true }.disabled(store.busy)
-          .help("View sampling parameters, device records and checksums")
+        Button(localized("Source & checks")) { store.showDetails = true }.disabled(store.busy)
+          .help(localized("View sampling parameters, device records and checksums"))
       }
       if store.imported || store.edited {
         Label(
           store.imported
-            ? "Imported results. The settings at left are for your next run."
-            : "Previous results. Generate again to use your new settings.",
+            ? localized("Imported results. The settings at left are for your next run.")
+            : localized("Previous results. Generate again to use your new settings."),
           systemImage: "info.circle"
         )
         .font(.callout).foregroundStyle(Palette.caution)
       }
       Histogram(data: ChartData(batch: batch)).frame(height: 108)
       HStack(spacing: 12) {
-        Metric("Sample mean", Display.mean(batch, digits: 10), highlight: true)
-        Metric("Sample SD", stats.sd.map { Display.decimal($0, digits: 8) } ?? "—")
-        Metric("Minimum", stats.min)
-        Metric("Maximum", stats.max)
-        Metric("Distinct", stats.distinct.formatted())
+        Metric(localized("Sample mean"), Display.mean(batch, digits: 10), highlight: true)
+        Metric(localized("Sample SD"), stats.sd.map { Display.decimal($0, digits: 8) } ?? "—")
+        Metric(localized("Minimum"), stats.min)
+        Metric(localized("Maximum"), stats.max)
+        Metric(localized("Distinct"), stats.distinct.formatted())
       }
       Divider()
       Text(statusText(stats))
@@ -443,14 +461,18 @@ extension View {
 
 func statusText(_ stats: Stats) -> String {
   switch stats.distributionStatus {
-  case "small": "Fewer than 30 values. No distribution check was run."
+  case "small": localized("Fewer than 30 values. No distribution check was run.")
   case "constrained":
-    "A constrained mean can introduce dependence. The independent-sample check was skipped."
+    localized(
+      "A constrained mean can introduce dependence. The independent-sample check was skipped.")
   case "review":
-    "The distribution differs from the model beyond the reference limit. Review the batch details."
+    localized(
+      "The distribution differs from the model beyond the reference limit. Review the batch details."
+    )
   case "consistent":
-    "Distribution within the reference limit. This does not establish physical randomness."
-  default: "No distribution check is available for this batch."
+    localized(
+      "Distribution within the reference limit. This does not establish physical randomness.")
+  default: localized("No distribution check is available for this batch.")
   }
 }
 
@@ -472,7 +494,7 @@ private struct NumberGrid: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 11) {
-      ResultActions(store: store, title: "Values")
+      ResultActions(store: store, title: localized("Values"))
       ScrollView {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: cellWidth), spacing: 7)], spacing: 7) {
           ForEach(first..<last, id: \.self) { i in
@@ -493,7 +515,7 @@ private struct NumberGrid: View {
     let value = values[index]
     let focused = hovered == index || store.copiedIndex == index
     return Button {
-      store.copy(value, "Copied value \(index + 1)", index: index)
+      store.copy(value, localizedFormat("Copied value %lld", index + 1), index: index)
     } label: {
       Text(value).font(.system(size: 14, weight: .medium, design: .monospaced))
         .lineLimit(1).minimumScaleFactor(0.78)
@@ -514,8 +536,8 @@ private struct NumberGrid: View {
     .onHover { inside in
       if inside { hovered = index } else if hovered == index { hovered = nil }
     }
-    .accessibilityLabel("Copy value \(index + 1), \(value)")
-    .help("Copy value \(index + 1)")
+    .accessibilityLabel(localizedFormat("Copy value %lld, %@", index + 1, value))
+    .help(localizedFormat("Copy value %lld", index + 1))
   }
 
 }
@@ -526,12 +548,12 @@ struct ResultActions: View {
   var body: some View {
     HStack(spacing: 9) {
       Text(title).font(.system(size: 16, weight: .semibold))
-      Text("Click a value to copy").font(.caption).foregroundStyle(.secondary)
+      Text(localized("Click a value to copy")).font(.caption).foregroundStyle(.secondary)
       Spacer()
       Button {
         store.copyAll()
       } label: {
-        Label("Copy all", systemImage: "doc.on.doc")
+        Label(localized("Copy all"), systemImage: "doc.on.doc")
       }
       .keyboardShortcut("c", modifiers: [.command, .shift])
       Menu {
@@ -539,7 +561,7 @@ struct ResultActions: View {
           Button(kind.title + "…") { store.export(kind) }
         }
       } label: {
-        Label("Export", systemImage: "square.and.arrow.up")
+        Label(localized("Export"), systemImage: "square.and.arrow.up")
       }
       .fixedSize()
       Button(role: .destructive) {
@@ -547,14 +569,15 @@ struct ResultActions: View {
       } label: {
         Image(systemName: "trash")
       }
-      .help("Clear these results and keep exported files")
-      .accessibilityLabel("Clear results")
+      .help(localized("Clear these results and keep exported files"))
+      .accessibilityLabel(localized("Clear results"))
     }
     .disabled(store.busy)
   }
 }
 
 struct PageControls: View {
+  @Environment(\.locale) private var locale
   @Binding var page: Int
   let pageSize: Int
   let count: Int
@@ -565,29 +588,35 @@ struct PageControls: View {
 
   var body: some View {
     HStack(spacing: 8) {
-      Text("\((first + 1).formatted())–\(last.formatted()) of \(count.formatted())")
-        .foregroundStyle(.secondary)
+      Text(
+        localizedFormat(
+          "%@–%@ of %@", (first + 1).formatted(.number.locale(locale)),
+          last.formatted(.number.locale(locale)), count.formatted(.number.locale(locale)))
+      )
+      .foregroundStyle(.secondary)
       Spacer()
       Button {
         move(to: page - 1)
       } label: {
         Image(systemName: "chevron.left")
       }
-      .disabled(page == 0).accessibilityLabel("Previous page")
-      TextField("Page", text: $entry)
+      .disabled(page == 0).accessibilityLabel(localized("Previous page"))
+      TextField(localized("Page"), text: $entry)
         .multilineTextAlignment(.center)
         .frame(width: 46)
         .onSubmit {
           move(to: Int(entry).flatMap { (1...pages).contains($0) ? $0 - 1 : nil } ?? page)
         }
-        .accessibilityLabel("Page number").help("Enter a page number and press Return")
-      Text("of \(pages)").foregroundStyle(.secondary)
+        .accessibilityLabel(localized("Page number")).help(
+          localized("Enter a page number and press Return"))
+      Text(localizedFormat("of %@", pages.formatted(.number.locale(locale)))).foregroundStyle(
+        .secondary)
       Button {
         move(to: page + 1)
       } label: {
         Image(systemName: "chevron.right")
       }
-      .disabled(page == pages - 1).accessibilityLabel("Next page")
+      .disabled(page == pages - 1).accessibilityLabel(localized("Next page"))
     }
     .font(.callout).monospacedDigit()
   }
