@@ -47,7 +47,23 @@ pub fn normal(r: &mut impl Bits) -> Result<f64> {
     Ok(standard_quantile(r.open()?))
 }
 
-fn gamma_bits(a: f64) -> u64 {
+// A conservative gamma envelope follows from the bounded normal
+// midpoint transform and the positive cube in the rejection step.
+pub(super) fn gamma_range(a: f64) -> (f64, f64) {
+    if a == 1.0 {
+        return (-libm::log(1.0 - EDGE), -libm::log(EDGE));
+    }
+    let d = if a < 1.0 { a + 1.0 } else { a } - 1.0 / 3.0;
+    let t = standard_quantile(1.0 - EDGE) / (9.0 * d).sqrt();
+    let low = if a < 1.0 {
+        0.0
+    } else {
+        d * (1.0 - t).max(0.0).powi(3)
+    };
+    (low, d * (1.0 + t).powi(3))
+}
+
+pub(super) fn gamma_bits(a: f64) -> u64 {
     if a == 1.0 {
         52
     } else if a < 1.0 {
@@ -454,21 +470,6 @@ impl Law {
     }
 
     fn resolution(&self) -> (f64, f64) {
-        // A conservative gamma envelope follows from the bounded normal
-        // midpoint transform and the positive cube in the rejection step.
-        let gamma_range = |a: f64| {
-            if a == 1.0 {
-                return (-libm::log(1.0 - EDGE), -libm::log(EDGE));
-            }
-            let d = if a < 1.0 { a + 1.0 } else { a } - 1.0 / 3.0;
-            let t = standard_quantile(1.0 - EDGE) / (9.0 * d).sqrt();
-            let low = if a < 1.0 {
-                0.0
-            } else {
-                d * (1.0 - t).max(0.0).powi(3)
-            };
-            (low, d * (1.0 + t).powi(3))
-        };
         use Law::*;
         match *self {
             Gamma(a, s) => {

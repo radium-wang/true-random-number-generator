@@ -76,6 +76,36 @@ fn factor(text: &str, sd: &[f64]) -> Result<Vec<Vec<f64>>> {
     Ok(l)
 }
 
+// Component bounds use the full numerical envelope of the gamma sampler.
+// If every possible share stays strictly inside the same nearest-integer
+// cell and those integers sum to the target, largest remainders must always
+// produce that one vector. Reject this setting before acquiring any input.
+fn constant_composition(shapes: &[f64], units: f64) -> bool {
+    let ranges = shapes
+        .iter()
+        .map(|&a| extra::gamma_range(a))
+        .collect::<Vec<_>>();
+    let mut total = 0_i64;
+    let padding = 128.0 * f64::EPSILON * units;
+    for (i, &(lo, hi)) in ranges.iter().enumerate() {
+        let mut min_other = 0.;
+        let mut max_other = 0.;
+        for (j, &(low, high)) in ranges.iter().enumerate() {
+            if j != i {
+                min_other += low;
+                max_other += high;
+            }
+        }
+        let lower = lo / (lo + max_other) * units - padding;
+        let upper = hi / (hi + min_other) * units + padding;
+        if lower.round() != upper.round() {
+            return false;
+        }
+        total += lower.round() as i64;
+    }
+    total == units as i64
+}
+
 fn composition(shapes: &[f64], units: i64, r: &mut impl Bits) -> Result<Vec<i64>> {
     let raw = shapes
         .iter()
@@ -137,19 +167,11 @@ impl MultiPlan {
                             .into(),
                     );
                 }
+                if constant_composition(&a, scale) {
+                    return Err("Only one composition can be displayed at this precision. Increase decimal places or adjust the concentrations.".into());
+                }
                 let d = a.len();
-                let bits = a
-                    .iter()
-                    .map(|&x| {
-                        if x == 1. {
-                            52
-                        } else if x > 1. {
-                            104
-                        } else {
-                            156
-                        }
-                    })
-                    .sum::<u64>();
+                let bits = a.iter().copied().map(extra::gamma_bits).sum::<u64>();
                 (
                     Scheme::Composition(a),
                     d,
@@ -322,5 +344,18 @@ impl MultiPlan {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn fixed_decimal_compositions_are_detected_without_drawing() {
+        assert!(constant_composition(&[1e6, 1e6], 10.));
+        assert!(constant_composition(&[1e6, 0.1], 10.));
+        assert!(!constant_composition(&[1e6, 1e6], 1_000_000.));
+        assert!(!constant_composition(&[2., 3., 5.], 10.));
+        assert!(!constant_composition(&[1e6, 1e6, 1e6], 10.));
     }
 }
